@@ -67,4 +67,44 @@ describe("State creation and update", () => {
         expect(states["devices.testdev.alarm.isce1"].val).to.equal(false);
         expect(states["devices.testdev.control.onOff"].val).to.equal(true);
     });
+
+    it('handles string values returned by the EZ1 local API (status/alarm "0"/"1")', async () => {
+        const adapter = createApsystemsEz1({});
+        const states = {};
+        adapter.setState = (id, val, ack) => {
+            states[id] = { val, ack };
+        };
+
+        const info = { data: { deviceId: "D1" } };
+
+        // Real firmware response: everything OK, inverter ON
+        await adapter.updateStatesForDevice(
+            "testdev",
+            info,
+            null,
+            null,
+            { data: { og: "0", isce1: "0", isce2: "0", oe: "0" } },
+            { data: { status: "0" } },
+        );
+        expect(states["devices.testdev.alarm.og"].val).to.equal(false);
+        expect(states["devices.testdev.alarm.isce1"].val).to.equal(false);
+        expect(states["devices.testdev.alarm.isce2"].val).to.equal(false);
+        expect(states["devices.testdev.alarm.oe"].val).to.equal(false);
+        expect(states["devices.testdev.control.onOff"].val).to.equal(true);
+
+        // Alarms active, inverter OFF
+        await adapter.updateStatesForDevice(
+            "testdev",
+            info,
+            null,
+            null,
+            { data: { og: "1", isce1: "1", isce2: "0", oe: "1" } },
+            { data: { status: "1" } },
+        );
+        expect(states["devices.testdev.alarm.og"].val).to.equal(true);
+        expect(states["devices.testdev.alarm.isce1"].val).to.equal(true);
+        expect(states["devices.testdev.alarm.isce2"].val).to.equal(false);
+        expect(states["devices.testdev.alarm.oe"].val).to.equal(true);
+        expect(states["devices.testdev.control.onOff"].val).to.equal(false);
+    });
 });

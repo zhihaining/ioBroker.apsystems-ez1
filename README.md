@@ -186,6 +186,9 @@ and a new release will be published automatically.
 ---
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (jhoos70) Fix `control.onOff` always `false` and all `alarm.*` always `true`: the EZ1 API returns these values as strings (#32)
+
 ### 0.2.4 (2026-02-06)
 - Fix review findings
 
