@@ -312,16 +312,18 @@ class ApsystemsEz1 extends utils.Adapter {
             }
 
             if (alarm?.data) {
+                // The EZ1 firmware returns alarm flags as strings ("0"/"1"), so `!!` would always be true
                 const a = alarm.data;
-                this.setState(`${base}.alarm.og`, !!a.og, true);
-                this.setState(`${base}.alarm.isce1`, !!a.isce1, true);
-                this.setState(`${base}.alarm.isce2`, !!a.isce2, true);
-                this.setState(`${base}.alarm.oe`, !!a.oe, true);
+                this.setState(`${base}.alarm.og`, Number(a.og) === 1, true);
+                this.setState(`${base}.alarm.isce1`, Number(a.isce1) === 1, true);
+                this.setState(`${base}.alarm.isce2`, Number(a.isce2) === 1, true);
+                this.setState(`${base}.alarm.oe`, Number(a.oe) === 1, true);
             }
 
             if (onoff?.data) {
-                // API uses status 0 = ON, 1 = OFF (legacy), convert to boolean true=ON
-                this.setState(`${base}.control.onOff`, onoff.data.status === 0, true);
+                // API uses status 0 = ON, 1 = OFF (legacy), convert to boolean true=ON.
+                // The EZ1 firmware returns the status as string ("0"/"1"), so convert first.
+                this.setState(`${base}.control.onOff`, Number(onoff.data.status) === 0, true);
             }
         } catch (e) {
             this.log.error(`updateStatesForDevice error: ${e}`);
