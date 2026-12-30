@@ -227,6 +227,6 @@ GitHub: https://github.com/zhihaining
 ## License
 
 MIT License
-Copyright (c) 2026
+Copyright (c) 2026-2027
 
 ---
